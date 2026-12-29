@@ -258,7 +258,10 @@
     updateTriangulation(litDirs);
     hudNodes.textContent = `${litDirs.length} / ${level.targets.length}`;
 
-    if (litDirs.length === level.targets.length) {
+    const activeBridges = Number(hudBridges.textContent) || 0;
+    const bridgesMet = !level.requiredBridges || activeBridges >= level.requiredBridges;
+
+    if (litDirs.length === level.targets.length && bridgesMet) {
       if (currentLevelIndex + 1 > unlockedLevelIndex && currentLevelIndex + 1 < LEVELS.length) {
         unlockedLevelIndex = currentLevelIndex + 1;
       }
@@ -387,6 +390,7 @@
       el.setAttribute("transform", `translate(${CENTER + vec.dx * r}, ${CENTER + vec.dy * r})`);
     }
     updatePolarityBridges();
+    evaluateConduits();
   }
 
   function isPositivePolarity(type) {
@@ -440,6 +444,7 @@
       }
     }
     hudBridges.textContent = String(bridgeCount);
+    return bridgeCount;
   }
 
   function createSvgEl(tag, attrs = {}) {
@@ -665,6 +670,7 @@
     svg.appendChild(playerGroup);
     updatePlayerPosition();
     updatePolarityBridges();
+    evaluateConduits();
   }
 
   renderLevelCards();

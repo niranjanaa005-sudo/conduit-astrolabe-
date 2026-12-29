@@ -45,6 +45,7 @@ const LEVELS = [
   {
     id: 3,
     name: "Astral Convergence",
+    requiredBridges: 2,
     targets: [0, 1, 2, 3], // All 4 cardinal nodes
     cells: [
       { ring: 1, dir: 1 },
