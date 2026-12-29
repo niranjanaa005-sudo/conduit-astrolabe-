@@ -43,6 +43,8 @@
 
   const completeKicker = document.getElementById("complete-kicker");
   const completeTitle = document.getElementById("complete-title");
+  const completeStars = document.getElementById("complete-stars");
+  const completeScore = document.getElementById("complete-score");
   const completeStats = document.getElementById("complete-stats");
   const btnNextLevel = document.getElementById("btn-next-level");
 
@@ -279,9 +281,19 @@
 
   function showLevelComplete() {
     const isFinal = currentLevelIndex === LEVELS.length - 1;
+    const collectedCells = cellStates.filter((c) => c.collected).length;
+    const activeBridges = Number(hudBridges.textContent) || 0;
+    const score = Math.max(100, 1000 + collectedCells * 150 + activeBridges * 100 - rotations * 25);
+
+    let stars = 1;
+    if (rotations <= ringStates.length * 3 && collectedCells >= 2) stars = 3;
+    else if (rotations <= ringStates.length * 5 || collectedCells >= 1) stars = 2;
+
     completeKicker.textContent = isFinal ? "ALL SECTORS ALIGNED" : "SECTOR ALIGNED";
     completeTitle.textContent = isFinal ? "ASTROLABE MASTERED" : "LEVEL COMPLETE";
-    completeStats.textContent = `Completed in ${rotations} rotation${rotations === 1 ? "" : "s"}.`;
+    completeStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    completeScore.textContent = `SCORE: ${score}`;
+    completeStats.textContent = `Completed in ${rotations} rotation${rotations === 1 ? "" : "s"} · ${collectedCells}/${cellStates.length} cells collected.`;
     btnNextLevel.textContent = isFinal ? "PLAY AGAIN" : "NEXT LEVEL";
     completeModal.classList.remove("hidden");
   }
