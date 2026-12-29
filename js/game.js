@@ -19,6 +19,7 @@
   let playerDir = 0;
   let playerGroup = null;
   let cellStates = [];
+  let selectedBlockIndex = null;
 
   // DOM elements
   const mainMenu = document.getElementById("main-menu");
@@ -34,6 +35,7 @@
   const hudLevelNum = document.getElementById("hud-level-num");
   const hudLevelName = document.getElementById("hud-level-name");
   const hudMoves = document.getElementById("hud-moves");
+  const hudBlock = document.getElementById("hud-block");
   const hudCells = document.getElementById("hud-cells");
   const hudNodes = document.getElementById("hud-nodes");
 
@@ -160,6 +162,7 @@
     rotations = 0;
     playerRingIndex = 0;
     playerDir = 0;
+    selectedBlockIndex = null;
     cellStates = (level.cells || []).map((c) => ({ ...c, collected: false }));
     ringStates = level.rings.map((r) => ({
       radius: r.radius,
@@ -175,6 +178,7 @@
     hudLevelNum.textContent = `LEVEL ${level.id} / ${LEVELS.length}`;
     hudLevelName.textContent = level.name;
     hudMoves.textContent = "0";
+    hudBlock.textContent = "NONE";
     hudCells.textContent = `0 / ${cellStates.length}`;
 
     renderBoard();
@@ -272,6 +276,14 @@
       if (cell.collected) collectedCount += 1;
     });
     hudCells.textContent = `${collectedCount} / ${cellStates.length}`;
+  }
+
+  function selectPolarityBlock(idx, label) {
+    selectedBlockIndex = selectedBlockIndex === idx ? null : idx;
+    svg.querySelectorAll(".polarity-block").forEach((el) => {
+      el.classList.toggle("selected", Number(el.dataset.blockIndex) === selectedBlockIndex);
+    });
+    hudBlock.textContent = selectedBlockIndex === null ? "NONE" : label;
   }
 
   function createSvgEl(tag, attrs = {}) {
@@ -387,7 +399,7 @@
       "pos-s2": { fill: "#feca57", stroke: "#ffffff", label: "+S2" },
       "neg-s1": { fill: "#ff4757", stroke: "#ffffff", label: "-S1" }
     };
-    (level.polarityBlocks || []).forEach((block) => {
+    (level.polarityBlocks || []).forEach((block, idx) => {
       const r = ringStates[block.ring].radius;
       const vec = DIR_VECTORS[block.dir];
       const bx = CENTER + vec.dx * r;
@@ -395,8 +407,14 @@
       const style = POLARITY_STYLES[block.type];
 
       const g = createSvgEl("g", {
+        class: "polarity-block",
+        "data-block-index": idx,
         transform: `translate(${bx}, ${by})`,
         style: `filter: drop-shadow(0 0 8px ${style.fill});`
+      });
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectPolarityBlock(idx, style.label);
       });
       g.appendChild(
         createSvgEl("rect", {
