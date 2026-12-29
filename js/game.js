@@ -321,6 +321,52 @@
       const vec = DIR_VECTORS[block.dir];
       el.setAttribute("transform", `translate(${CENTER + vec.dx * r}, ${CENTER + vec.dy * r})`);
     }
+    updatePolarityBridges();
+  }
+
+  function isPositivePolarity(type) {
+    return type === "pos-s1" || type === "pos-s2";
+  }
+
+  function areOppositePolarities(b1, b2) {
+    return isPositivePolarity(b1.type) !== isPositivePolarity(b2.type);
+  }
+
+  function areAdjacentBlocks(b1, b2) {
+    const sameDirAdjacentRing = b1.dir === b2.dir && Math.abs(b1.ring - b2.ring) === 1;
+    const diffDir = (b1.dir - b2.dir + 4) % 4;
+    const sameRingAdjacentDir = b1.ring === b2.ring && (diffDir === 1 || diffDir === 3);
+    return sameDirAdjacentRing || sameRingAdjacentDir;
+  }
+
+  function updatePolarityBridges() {
+    svg.querySelectorAll(".polarity-bridge").forEach((el) => el.remove());
+    for (let i = 0; i < blockStates.length; i++) {
+      for (let j = i + 1; j < blockStates.length; j++) {
+        const b1 = blockStates[i];
+        const b2 = blockStates[j];
+        if (areOppositePolarities(b1, b2) && areAdjacentBlocks(b1, b2)) {
+          const r1 = ringStates[b1.ring].radius;
+          const v1 = DIR_VECTORS[b1.dir];
+          const r2 = ringStates[b2.ring].radius;
+          const v2 = DIR_VECTORS[b2.dir];
+
+          const bridge = createSvgEl("line", {
+            class: "polarity-bridge",
+            x1: CENTER + v1.dx * r1,
+            y1: CENTER + v1.dy * r1,
+            x2: CENTER + v2.dx * r2,
+            y2: CENTER + v2.dy * r2,
+            stroke: "#48dbfb",
+            "stroke-width": 4,
+            "stroke-dasharray": "6 4",
+            "stroke-linecap": "round",
+            style: "filter: drop-shadow(0 0 8px #48dbfb);"
+          });
+          svg.insertBefore(bridge, playerGroup);
+        }
+      }
+    }
   }
 
   function createSvgEl(tag, attrs = {}) {
@@ -518,6 +564,7 @@
     );
     svg.appendChild(playerGroup);
     updatePlayerPosition();
+    updatePolarityBridges();
   }
 
   renderLevelCards();
