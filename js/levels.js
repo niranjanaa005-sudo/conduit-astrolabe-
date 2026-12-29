@@ -54,7 +54,8 @@ const LEVELS = [
     polarityBlocks: [
       { ring: 0, dir: 2, type: "pos-s1" },
       { ring: 2, dir: 0, type: "pos-s2" },
-      { ring: 3, dir: 1, type: "neg-s1" }
+      { ring: 3, dir: 1, type: "neg-s1" },
+      { ring: 3, dir: 3, type: "pos-s1" }
     ],
     obstacles: [
       { ring: 1, dir: 3 },
