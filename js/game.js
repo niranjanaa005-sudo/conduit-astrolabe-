@@ -37,6 +37,7 @@
 
   const hudLevelNum = document.getElementById("hud-level-num");
   const hudLevelName = document.getElementById("hud-level-name");
+  const hudScore = document.getElementById("hud-score");
   const hudTime = document.getElementById("hud-time");
   const hudMoves = document.getElementById("hud-moves");
   const hudBlock = document.getElementById("hud-block");
@@ -198,6 +199,7 @@
     hudLevelNum.textContent = `LEVEL ${level.id} / ${LEVELS.length}`;
     hudLevelName.textContent = level.name;
     hudMoves.textContent = "0";
+    hudScore.textContent = "1000";
     hudBlock.textContent = "NONE";
     hudCells.textContent = `0 / ${cellStates.length}`;
 
@@ -259,6 +261,9 @@
     hudNodes.textContent = `${litDirs.length} / ${level.targets.length}`;
 
     const activeBridges = Number(hudBridges.textContent) || 0;
+    const collectedCells = cellStates.filter((c) => c.collected).length;
+    const liveScore = Math.max(100, 1000 + collectedCells * 150 + activeBridges * 100 - rotations * 25);
+    hudScore.textContent = String(liveScore);
     const bridgesMet = !level.requiredBridges || activeBridges >= level.requiredBridges;
 
     if (litDirs.length === level.targets.length && bridgesMet) {
