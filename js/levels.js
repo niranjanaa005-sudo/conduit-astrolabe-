@@ -7,6 +7,11 @@ const LEVELS = [
     id: 1,
     name: "Solar Alignment",
     targets: [0, 2], // North & South outer nodes
+    cells: [
+      { ring: 0, dir: 1 },
+      { ring: 1, dir: 2 },
+      { ring: 1, dir: 3 }
+    ],
     rings: [
       { radius: 75, ports: [0, 2], rotation: 1 },
       { radius: 135, ports: [0, 2], rotation: 3 }
@@ -16,6 +21,11 @@ const LEVELS = [
     id: 2,
     name: "Lunar Resonance",
     targets: [0, 1, 2], // North, East, South
+    cells: [
+      { ring: 0, dir: 2 },
+      { ring: 1, dir: 1 },
+      { ring: 2, dir: 3 }
+    ],
     rings: [
       { radius: 65, ports: [0, 1, 2], rotation: 2 },
       { radius: 115, ports: [0, 1, 2], rotation: 1 },
@@ -26,6 +36,11 @@ const LEVELS = [
     id: 3,
     name: "Astral Convergence",
     targets: [0, 1, 2, 3], // All 4 cardinal nodes
+    cells: [
+      { ring: 1, dir: 1 },
+      { ring: 2, dir: 2 },
+      { ring: 3, dir: 3 }
+    ],
     rings: [
       { radius: 55, ports: [0, 1, 2, 3], rotation: 0 },
       { radius: 100, ports: [0, 1, 2], rotation: 2 },

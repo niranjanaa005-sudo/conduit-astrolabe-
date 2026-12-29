@@ -18,6 +18,7 @@
   let playerRingIndex = 0;
   let playerDir = 0;
   let playerGroup = null;
+  let cellStates = [];
 
   // DOM elements
   const mainMenu = document.getElementById("main-menu");
@@ -33,6 +34,7 @@
   const hudLevelNum = document.getElementById("hud-level-num");
   const hudLevelName = document.getElementById("hud-level-name");
   const hudMoves = document.getElementById("hud-moves");
+  const hudCells = document.getElementById("hud-cells");
   const hudNodes = document.getElementById("hud-nodes");
 
   const completeKicker = document.getElementById("complete-kicker");
@@ -158,6 +160,7 @@
     rotations = 0;
     playerRingIndex = 0;
     playerDir = 0;
+    cellStates = (level.cells || []).map((c) => ({ ...c, collected: false }));
     ringStates = level.rings.map((r) => ({
       radius: r.radius,
       ports: [...r.ports],
@@ -172,6 +175,7 @@
     hudLevelNum.textContent = `LEVEL ${level.id} / ${LEVELS.length}`;
     hudLevelName.textContent = level.name;
     hudMoves.textContent = "0";
+    hudCells.textContent = `0 / ${cellStates.length}`;
 
     renderBoard();
     evaluateConduits();
@@ -251,6 +255,23 @@
     const x = CENTER + vec.dx * radius;
     const y = CENTER + vec.dy * radius;
     playerGroup.style.transform = `translate(${x}px, ${y}px)`;
+    checkCellCollection();
+  }
+
+  function checkCellCollection() {
+    let collectedCount = 0;
+    cellStates.forEach((cell, idx) => {
+      if (!cell.collected && cell.ring === playerRingIndex && cell.dir === playerDir) {
+        cell.collected = true;
+        const cellEl = svg.querySelector(`[data-cell-index="${idx}"]`);
+        if (cellEl) {
+          cellEl.style.opacity = "0";
+          cellEl.style.transform = "scale(1.5)";
+        }
+      }
+      if (cell.collected) collectedCount += 1;
+    });
+    hudCells.textContent = `${collectedCount} / ${cellStates.length}`;
   }
 
   function createSvgEl(tag, attrs = {}) {
@@ -358,6 +379,25 @@
         "data-target-dir": dir
       });
       svg.appendChild(node);
+    });
+
+    // Collectible Glowing Charge Cells
+    cellStates.forEach((cell, idx) => {
+      const r = ringStates[cell.ring].radius;
+      const vec = DIR_VECTORS[cell.dir];
+      const cx = CENTER + vec.dx * r;
+      const cy = CENTER + vec.dy * r;
+      const cellEl = createSvgEl("circle", {
+        cx,
+        cy,
+        r: 8,
+        fill: "#a259ff",
+        stroke: "#ffffff",
+        "stroke-width": 2,
+        "data-cell-index": idx,
+        style: "transition: opacity 0.25s ease, transform 0.25s ease; transform-origin: center; filter: drop-shadow(0 0 8px #a259ff);"
+      });
+      svg.appendChild(cellEl);
     });
 
     // Consistent Player Character (Astral Explorer)
