@@ -19,6 +19,7 @@
   let playerDir = 0;
   let playerGroup = null;
   let cellStates = [];
+  let blockStates = [];
   let selectedBlockIndex = null;
 
   // DOM elements
@@ -82,18 +83,26 @@
     }
     if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
       e.preventDefault();
-      movePlayerRing(1);
+      if (selectedBlockIndex !== null) moveSelectedBlock(1, 0);
+      else movePlayerRing(1);
     } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
       e.preventDefault();
-      movePlayerRing(-1);
+      if (selectedBlockIndex !== null) moveSelectedBlock(-1, 0);
+      else movePlayerRing(-1);
     } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
       e.preventDefault();
-      playerDir = (playerDir + 1) % 4;
-      updatePlayerPosition();
+      if (selectedBlockIndex !== null) moveSelectedBlock(0, 1);
+      else {
+        playerDir = (playerDir + 1) % 4;
+        updatePlayerPosition();
+      }
     } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
       e.preventDefault();
-      playerDir = (playerDir + 3) % 4;
-      updatePlayerPosition();
+      if (selectedBlockIndex !== null) moveSelectedBlock(0, 3);
+      else {
+        playerDir = (playerDir + 3) % 4;
+        updatePlayerPosition();
+      }
     } else if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       rotateRing(playerRingIndex);
@@ -164,6 +173,7 @@
     playerDir = 0;
     selectedBlockIndex = null;
     cellStates = (level.cells || []).map((c) => ({ ...c, collected: false }));
+    blockStates = (level.polarityBlocks || []).map((b) => ({ ...b }));
     ringStates = level.rings.map((r) => ({
       radius: r.radius,
       ports: [...r.ports],
@@ -286,6 +296,33 @@
     hudBlock.textContent = selectedBlockIndex === null ? "NONE" : label;
   }
 
+  function moveSelectedBlock(ringDelta, dirDelta) {
+    const block = blockStates[selectedBlockIndex];
+    if (!block) return;
+
+    const nextRing = block.ring + ringDelta;
+    const nextDir = (block.dir + dirDelta) % 4;
+
+    // Boundary check
+    if (nextRing < 0 || nextRing >= ringStates.length) return;
+
+    // Collision check against other polarity blocks
+    const occupied = blockStates.some(
+      (b, idx) => idx !== selectedBlockIndex && b.ring === nextRing && b.dir === nextDir
+    );
+    if (occupied) return;
+
+    block.ring = nextRing;
+    block.dir = nextDir;
+
+    const el = svg.querySelector(`[data-block-index="${selectedBlockIndex}"]`);
+    if (el) {
+      const r = ringStates[block.ring].radius;
+      const vec = DIR_VECTORS[block.dir];
+      el.setAttribute("transform", `translate(${CENTER + vec.dx * r}, ${CENTER + vec.dy * r})`);
+    }
+  }
+
   function createSvgEl(tag, attrs = {}) {
     const el = document.createElementNS(SVG_NS, tag);
     Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
@@ -399,7 +436,7 @@
       "pos-s2": { fill: "#feca57", stroke: "#ffffff", label: "+S2" },
       "neg-s1": { fill: "#ff4757", stroke: "#ffffff", label: "-S1" }
     };
-    (level.polarityBlocks || []).forEach((block, idx) => {
+    blockStates.forEach((block, idx) => {
       const r = ringStates[block.ring].radius;
       const vec = DIR_VECTORS[block.dir];
       const bx = CENTER + vec.dx * r;
