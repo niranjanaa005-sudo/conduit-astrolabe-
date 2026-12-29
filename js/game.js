@@ -103,9 +103,12 @@
         playerDir = (playerDir + 3) % 4;
         updatePlayerPosition();
       }
-    } else if (e.key === " " || e.key === "Enter") {
+    } else if (e.key === " " || e.key === "Enter" || e.key === "e" || e.key === "E") {
       e.preventDefault();
-      rotateRing(playerRingIndex);
+      rotateRing(playerRingIndex, 1);
+    } else if (e.key === "q" || e.key === "Q") {
+      e.preventDefault();
+      rotateRing(playerRingIndex, 3);
     } else if (e.key === "r" || e.key === "R") {
       e.preventDefault();
       startLevel(currentLevelIndex);
@@ -195,10 +198,10 @@
     evaluateConduits();
   }
 
-  function rotateRing(ringIndex) {
+  function rotateRing(ringIndex, step = 1) {
     playerRingIndex = ringIndex;
     updatePlayerPosition();
-    ringStates[ringIndex].rotation = (ringStates[ringIndex].rotation + 1) % 4;
+    ringStates[ringIndex].rotation = (ringStates[ringIndex].rotation + step) % 4;
     rotations += 1;
     hudMoves.textContent = String(rotations);
 
@@ -216,7 +219,7 @@
 
   function evaluateConduits() {
     const level = LEVELS[currentLevelIndex];
-    let litCount = 0;
+    const litDirs = [];
 
     level.targets.forEach((dir) => {
       const connected = ringStates.every((ring) => getActivePorts(ring).includes(dir));
@@ -224,7 +227,7 @@
       const beamEl = svg.querySelector(`[data-beam-dir="${dir}"]`);
 
       if (connected) {
-        litCount += 1;
+        litDirs.push(dir);
         nodeEl?.classList.add("lit");
         beamEl?.setAttribute("stroke", "#1dd1a1");
         beamEl?.setAttribute("stroke-opacity", "0.95");
@@ -235,13 +238,41 @@
       }
     });
 
-    hudNodes.textContent = `${litCount} / ${level.targets.length}`;
+    updateTriangulation(litDirs);
+    hudNodes.textContent = `${litDirs.length} / ${level.targets.length}`;
 
-    if (litCount === level.targets.length) {
+    if (litDirs.length === level.targets.length) {
       if (currentLevelIndex + 1 > unlockedLevelIndex && currentLevelIndex + 1 < LEVELS.length) {
         unlockedLevelIndex = currentLevelIndex + 1;
       }
       setTimeout(showLevelComplete, 380);
+    }
+  }
+
+  function updateTriangulation(litDirs) {
+    svg.querySelectorAll(".triangulation-line").forEach((el) => el.remove());
+    if (litDirs.length < 2) return;
+
+    for (let i = 0; i < litDirs.length; i++) {
+      const d1 = litDirs[i];
+      const d2 = litDirs[(i + 1) % litDirs.length];
+      if (litDirs.length === 2 && i === 1) break;
+
+      const v1 = DIR_VECTORS[d1];
+      const v2 = DIR_VECTORS[d2];
+      const line = createSvgEl("line", {
+        class: "triangulation-line",
+        x1: CENTER + v1.dx * OUTER_NODE_RADIUS,
+        y1: CENTER + v1.dy * OUTER_NODE_RADIUS,
+        x2: CENTER + v2.dx * OUTER_NODE_RADIUS,
+        y2: CENTER + v2.dy * OUTER_NODE_RADIUS,
+        stroke: "#feca57",
+        "stroke-width": 2.5,
+        "stroke-dasharray": "5 5",
+        "stroke-opacity": 0.85,
+        style: "filter: drop-shadow(0 0 6px #feca57);"
+      });
+      svg.insertBefore(line, playerGroup);
     }
   }
 
