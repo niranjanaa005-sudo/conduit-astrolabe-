@@ -421,6 +421,17 @@
         })
       );
 
+      // Altitude ring label
+      const altLabel = createSvgEl("text", {
+        x: CENTER + ring.radius * 0.707,
+        y: CENTER - ring.radius * 0.707 - 4,
+        "font-size": "8",
+        "font-weight": "700",
+        fill: "rgba(72, 219, 251, 0.65)"
+      });
+      altLabel.textContent = `ALT-${i + 1}`;
+      group.appendChild(altLabel);
+
       // Conduit segments on this ring
       ring.ports.forEach((dir) => {
         const vec = DIR_VECTORS[dir];
