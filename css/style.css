@@ -321,6 +321,22 @@ circle.lit {
   filter: drop-shadow(0 0 12px var(--emerald));
 }
 
+.player-avatar {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px var(--cyan));
+}
+
+.player-pulse {
+  animation: playerPulse 1.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes playerPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.22); opacity: 0.35; }
+}
+
 .ring-controls {
   display: flex;
   gap: 10px;

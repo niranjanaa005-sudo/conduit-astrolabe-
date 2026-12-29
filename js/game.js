@@ -15,6 +15,9 @@
   let unlockedLevelIndex = 0;
   let rotations = 0;
   let ringStates = [];
+  let playerRingIndex = 0;
+  let playerDir = 0;
+  let playerGroup = null;
 
   // DOM elements
   const mainMenu = document.getElementById("main-menu");
@@ -60,6 +63,30 @@
     startLevel(currentLevelIndex);
   });
 
+  window.addEventListener("keydown", (e) => {
+    if (!gameScreen.classList.contains("active") || !completeModal.classList.contains("hidden")) {
+      return;
+    }
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+      e.preventDefault();
+      movePlayerRing(1);
+    } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+      e.preventDefault();
+      movePlayerRing(-1);
+    } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      e.preventDefault();
+      playerDir = (playerDir + 1) % 4;
+      updatePlayerPosition();
+    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      e.preventDefault();
+      playerDir = (playerDir + 3) % 4;
+      updatePlayerPosition();
+    } else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      rotateRing(playerRingIndex);
+    }
+  });
+
   btnNextLevel.addEventListener("click", () => {
     completeModal.classList.add("hidden");
     if (currentLevelIndex < LEVELS.length - 1) {
@@ -95,6 +122,8 @@
     currentLevelIndex = index;
     const level = LEVELS[index];
     rotations = 0;
+    playerRingIndex = 0;
+    playerDir = 0;
     ringStates = level.rings.map((r) => ({
       radius: r.radius,
       ports: [...r.ports],
@@ -114,6 +143,8 @@
   }
 
   function rotateRing(ringIndex) {
+    playerRingIndex = ringIndex;
+    updatePlayerPosition();
     ringStates[ringIndex].rotation = (ringStates[ringIndex].rotation + 1) % 4;
     rotations += 1;
     hudMoves.textContent = String(rotations);
@@ -168,6 +199,23 @@
     completeStats.textContent = `Completed in ${rotations} rotation${rotations === 1 ? "" : "s"}.`;
     btnNextLevel.textContent = isFinal ? "PLAY AGAIN" : "NEXT LEVEL";
     completeModal.classList.remove("hidden");
+  }
+
+  function movePlayerRing(delta) {
+    const next = Math.max(0, Math.min(ringStates.length - 1, playerRingIndex + delta));
+    if (next !== playerRingIndex) {
+      playerRingIndex = next;
+      updatePlayerPosition();
+    }
+  }
+
+  function updatePlayerPosition() {
+    if (!playerGroup || !ringStates[playerRingIndex]) return;
+    const radius = ringStates[playerRingIndex].radius;
+    const vec = DIR_VECTORS[playerDir];
+    const x = CENTER + vec.dx * radius;
+    const y = CENTER + vec.dy * radius;
+    playerGroup.style.transform = `translate(${x}px, ${y}px)`;
   }
 
   function createSvgEl(tag, attrs = {}) {
@@ -276,6 +324,28 @@
       });
       svg.appendChild(node);
     });
+
+    // Consistent Player Character (Astral Explorer)
+    playerGroup = createSvgEl("g", { class: "player-avatar" });
+    playerGroup.appendChild(
+      createSvgEl("circle", {
+        cx: 0,
+        cy: 0,
+        r: 13,
+        fill: "rgba(72, 219, 251, 0.25)",
+        class: "player-pulse"
+      })
+    );
+    playerGroup.appendChild(
+      createSvgEl("polygon", {
+        points: "0,-9 8,6 0,3 -8,6",
+        fill: "#ffffff",
+        stroke: "#48dbfb",
+        "stroke-width": 2
+      })
+    );
+    svg.appendChild(playerGroup);
+    updatePlayerPosition();
   }
 
   updateLevelPills();
