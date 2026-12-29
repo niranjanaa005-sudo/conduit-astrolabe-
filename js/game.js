@@ -21,6 +21,8 @@
   let cellStates = [];
   let blockStates = [];
   let selectedBlockIndex = null;
+  let elapsedSeconds = 0;
+  let timerInterval = null;
 
   // DOM elements
   const mainMenu = document.getElementById("main-menu");
@@ -35,6 +37,7 @@
 
   const hudLevelNum = document.getElementById("hud-level-num");
   const hudLevelName = document.getElementById("hud-level-name");
+  const hudTime = document.getElementById("hud-time");
   const hudMoves = document.getElementById("hud-moves");
   const hudBlock = document.getElementById("hud-block");
   const hudBridges = document.getElementById("hud-bridges");
@@ -140,6 +143,7 @@
   });
 
   function showMainMenu() {
+    clearInterval(timerInterval);
     gameScreen.classList.remove("active");
     levelSelectScreen.classList.remove("active");
     mainMenu.classList.add("active");
@@ -196,6 +200,16 @@
     hudMoves.textContent = "0";
     hudBlock.textContent = "NONE";
     hudCells.textContent = `0 / ${cellStates.length}`;
+
+    clearInterval(timerInterval);
+    elapsedSeconds = 0;
+    hudTime.textContent = "00:00";
+    timerInterval = setInterval(() => {
+      elapsedSeconds += 1;
+      const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+      const s = String(elapsedSeconds % 60).padStart(2, "0");
+      hudTime.textContent = `${m}:${s}`;
+    }, 1000);
 
     renderBoard();
     evaluateConduits();
@@ -280,6 +294,7 @@
   }
 
   function showLevelComplete() {
+    clearInterval(timerInterval);
     const isFinal = currentLevelIndex === LEVELS.length - 1;
     const collectedCells = cellStates.filter((c) => c.collected).length;
     const activeBridges = Number(hudBridges.textContent) || 0;
@@ -293,7 +308,7 @@
     completeTitle.textContent = isFinal ? "ASTROLABE MASTERED" : "LEVEL COMPLETE";
     completeStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
     completeScore.textContent = `SCORE: ${score}`;
-    completeStats.textContent = `Completed in ${rotations} rotation${rotations === 1 ? "" : "s"} · ${collectedCells}/${cellStates.length} cells collected.`;
+    completeStats.textContent = `Completed in ${rotations} rotation${rotations === 1 ? "" : "s"} (${hudTime.textContent}) · ${collectedCells}/${cellStates.length} cells collected.`;
     btnNextLevel.textContent = isFinal ? "PLAY AGAIN" : "NEXT LEVEL";
     completeModal.classList.remove("hidden");
   }
