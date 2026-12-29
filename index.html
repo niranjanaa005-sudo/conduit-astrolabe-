@@ -25,16 +25,20 @@
 
       <div class="menu-actions">
         <button id="btn-play" class="btn btn-primary">PLAY</button>
+        <button id="btn-level-select" class="btn btn-secondary">LEVELS</button>
         <button id="btn-instructions" class="btn btn-secondary">INSTRUCTIONS</button>
       </div>
+    </div>
+  </section>
 
-      <div class="level-select-bar">
-        <span class="level-select-label">SELECT SECTOR:</span>
-        <div class="level-pills">
-          <button class="level-pill unlocked" data-level="0">I · Solar</button>
-          <button class="level-pill" data-level="1">II · Lunar</button>
-          <button class="level-pill" data-level="2">III · Astral</button>
-        </div>
+  <!-- LEVEL SELECTION SCREEN -->
+  <section id="level-select-screen" class="screen">
+    <div class="menu-card level-select-card">
+      <p class="subtitle">SECTOR NAVIGATION</p>
+      <h2 class="section-title">SELECT LEVEL</h2>
+      <div id="level-cards-grid" class="level-cards-grid"></div>
+      <div class="menu-actions">
+        <button id="btn-back-menu" class="btn btn-ghost">← BACK TO MENU</button>
       </div>
     </div>
   </section>

@@ -230,6 +230,82 @@ body {
   background: rgba(72, 219, 251, 0.15);
 }
 
+/* LEVEL SELECTION SCREEN */
+#level-select-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.level-select-card {
+  max-width: 680px;
+}
+
+.section-title {
+  font-size: 1.8rem;
+  letter-spacing: 0.12em;
+  color: var(--text-main);
+  margin-bottom: 24px;
+}
+
+.level-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.level-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.level-card.unlocked {
+  cursor: pointer;
+  border-color: var(--border-glow);
+  box-shadow: 0 0 18px rgba(72, 219, 251, 0.12);
+}
+
+.level-card.unlocked:hover {
+  transform: translateY(-3px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 24px rgba(72, 219, 251, 0.28);
+}
+
+.level-card.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.level-card-num {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.level-card-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.level-card-status {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  color: var(--emerald);
+}
+
+.level-card.locked .level-card-status {
+  color: var(--text-muted);
+}
+
 /* HUD */
 .hud {
   display: flex;

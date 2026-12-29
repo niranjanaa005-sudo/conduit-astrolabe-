@@ -21,6 +21,8 @@
 
   // DOM elements
   const mainMenu = document.getElementById("main-menu");
+  const levelSelectScreen = document.getElementById("level-select-screen");
+  const levelCardsGrid = document.getElementById("level-cards-grid");
   const gameScreen = document.getElementById("game-screen");
   const instructionsModal = document.getElementById("instructions-modal");
   const completeModal = document.getElementById("level-complete-modal");
@@ -44,6 +46,9 @@
   document.getElementById("btn-play").addEventListener("click", () => {
     startLevel(currentLevelIndex);
   });
+
+  document.getElementById("btn-level-select").addEventListener("click", showLevelSelect);
+  document.getElementById("btn-back-menu").addEventListener("click", showMainMenu);
 
   document.getElementById("btn-instructions").addEventListener("click", () => {
     instructionsModal.classList.remove("hidden");
@@ -117,14 +122,33 @@
 
   function showMainMenu() {
     gameScreen.classList.remove("active");
+    levelSelectScreen.classList.remove("active");
     mainMenu.classList.add("active");
-    updateLevelPills();
   }
 
-  function updateLevelPills() {
-    levelPills.forEach((pill) => {
-      const idx = Number(pill.dataset.level);
-      pill.classList.toggle("unlocked", idx <= unlockedLevelIndex);
+  function showLevelSelect() {
+    mainMenu.classList.remove("active");
+    gameScreen.classList.remove("active");
+    levelSelectScreen.classList.add("active");
+    renderLevelCards();
+  }
+
+  function renderLevelCards() {
+    levelCardsGrid.innerHTML = "";
+    LEVELS.forEach((level, idx) => {
+      const isUnlocked = idx <= unlockedLevelIndex;
+      const card = document.createElement("button");
+      card.className = `level-card ${isUnlocked ? "unlocked" : "locked"}`;
+      card.disabled = !isUnlocked;
+      card.innerHTML = `
+        <div class="level-card-num">LEVEL ${level.id}</div>
+        <div class="level-card-name">${level.name}</div>
+        <div class="level-card-status">${isUnlocked ? "UNLOCKED · PLAY" : "🔒 LOCKED"}</div>
+      `;
+      if (isUnlocked) {
+        card.addEventListener("click", () => startLevel(idx));
+      }
+      levelCardsGrid.appendChild(card);
     });
   }
 
@@ -141,6 +165,7 @@
     }));
 
     mainMenu.classList.remove("active");
+    levelSelectScreen.classList.remove("active");
     gameScreen.classList.add("active");
     completeModal.classList.add("hidden");
 
@@ -358,5 +383,5 @@
     updatePlayerPosition();
   }
 
-  updateLevelPills();
+  renderLevelCards();
 })();
