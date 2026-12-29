@@ -56,6 +56,10 @@ const LEVELS = [
       { ring: 2, dir: 0, type: "pos-s2" },
       { ring: 3, dir: 1, type: "neg-s1" }
     ],
+    obstacles: [
+      { ring: 1, dir: 3 },
+      { ring: 2, dir: 1 }
+    ],
     rings: [
       { radius: 55, ports: [0, 1, 2, 3], rotation: 0 },
       { radius: 100, ports: [0, 1, 2], rotation: 2 },

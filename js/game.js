@@ -350,7 +350,13 @@
     // Boundary check
     if (nextRing < 0 || nextRing >= ringStates.length) return;
 
-    // Collision check against other polarity blocks
+    // Collision check against other polarity blocks or substation obstacles
+    const level = LEVELS[currentLevelIndex];
+    const hitObstacle = (level.obstacles || []).some(
+      (o) => o.ring === nextRing && o.dir === nextDir
+    );
+    if (hitObstacle) return;
+
     const occupied = blockStates.some(
       (b, idx) => idx !== selectedBlockIndex && b.ring === nextRing && b.dir === nextDir
     );
@@ -537,6 +543,22 @@
         "data-target-dir": dir
       });
       svg.appendChild(node);
+    });
+
+    // Substation Obstacles (Level 3+)
+    (level.obstacles || []).forEach((obs) => {
+      const r = ringStates[obs.ring].radius;
+      const vec = DIR_VECTORS[obs.dir];
+      const ox = CENTER + vec.dx * r;
+      const oy = CENTER + vec.dy * r;
+      const obsEl = createSvgEl("polygon", {
+        points: `${ox},${oy - 11} ${ox + 11},${oy} ${ox},${oy + 11} ${ox - 11},${oy}`,
+        fill: "rgba(255, 71, 87, 0.25)",
+        stroke: "#ff4757",
+        "stroke-width": 2,
+        style: "filter: drop-shadow(0 0 8px #ff4757);"
+      });
+      svg.appendChild(obsEl);
     });
 
     // Polarity Blocks (Positive S1, Positive S2, Negative S1)
