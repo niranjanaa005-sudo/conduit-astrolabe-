@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conduit Astrolabe</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <!-- MAIN MENU SCREEN -->
+  <section id="main-menu" class="screen active">
+    <div class="menu-card">
+      <div class="astrolabe-emblem" aria-hidden="true">
+        <div class="emblem-ring ring-outer"></div>
+        <div class="emblem-ring ring-mid"></div>
+        <div class="emblem-ring ring-inner"></div>
+        <div class="emblem-core"></div>
+      </div>
+
+      <p class="subtitle">CELESTIAL ENERGY ROUTING SYSTEM</p>
+      <h1 class="game-title">CONDUIT ASTROLABE</h1>
+      <p class="tagline">Align the rotating celestial rings to channel starlight from the core to every astral node.</p>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn btn-primary">PLAY</button>
+        <button id="btn-instructions" class="btn btn-secondary">INSTRUCTIONS</button>
+      </div>
+
+      <div class="level-select-bar">
+        <span class="level-select-label">SELECT SECTOR:</span>
+        <div class="level-pills">
+          <button class="level-pill unlocked" data-level="0">I · Solar</button>
+          <button class="level-pill" data-level="1">II · Lunar</button>
+          <button class="level-pill" data-level="2">III · Astral</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTRUCTIONS MODAL -->
+  <div id="instructions-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+    <div class="modal-content">
+      <h2 id="instructions-title">HOW TO PLAY</h2>
+      <ul class="instructions-list">
+        <li><strong>Rotate Rings:</strong> Click any concentric astrolabe ring (or use the Rotate buttons) to turn it 90° clockwise.</li>
+        <li><strong>Channel Energy:</strong> Each ring carries glowing conduit arcs. Align the conduits so energy flows continuously from the <strong>Central Star Core</strong> outward to every <strong>Astral Node</strong> on the perimeter.</li>
+        <li><strong>3-Level Progression:</strong> Complete <em>Sector I: Solar Alignment</em>, <em>Sector II: Lunar Resonance</em>, and <em>Sector III: Astral Convergence</em> in sequence.</li>
+        <li><strong>Efficiency:</strong> Try to align all nodes in as few rotations as possible.</li>
+      </ul>
+      <button id="btn-close-instructions" class="btn btn-primary">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <section id="game-screen" class="screen">
+    <header class="hud">
+      <div class="hud-left">
+        <button id="btn-menu" class="btn btn-ghost">← MENU</button>
+        <div class="level-badge">
+          <span id="hud-level-num">LEVEL 1 / 3</span>
+          <span id="hud-level-name">Solar Alignment</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="stat-box">
+          <span class="stat-label">ROTATIONS</span>
+          <span id="hud-moves" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">NODES LIT</span>
+          <span id="hud-nodes" class="stat-value">0 / 0</span>
+        </div>
+        <button id="btn-reset" class="btn btn-ghost">RESET</button>
+      </div>
+    </header>
+
+    <main class="arena">
+      <div id="astrolabe-board" class="astrolabe-board">
+        <svg id="astrolabe-svg" viewBox="0 0 500 500" width="500" height="500" aria-label="Conduit Astrolabe Puzzle Board"></svg>
+      </div>
+
+      <div id="ring-controls" class="ring-controls"></div>
+    </main>
+  </section>
+
+  <!-- LEVEL COMPLETE / VICTORY OVERLAY -->
+  <div id="level-complete-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <p id="complete-kicker" class="subtitle">SECTOR ALIGNED</p>
+      <h2 id="complete-title">LEVEL COMPLETE</h2>
+      <p id="complete-stats" class="complete-stats">Completed in 0 rotations.</p>
+      <div class="menu-actions">
+        <button id="btn-next-level" class="btn btn-primary">NEXT LEVEL</button>
+        <button id="btn-replay-menu" class="btn btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

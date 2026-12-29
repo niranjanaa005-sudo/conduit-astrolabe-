@@ -1,0 +1,36 @@
+// Three-level progression definitions for Conduit Astrolabe.
+// Directions: 0 = North (up), 1 = East (right), 2 = South (down), 3 = West (left).
+// Each ring has conduit ports (directions it connects through) and an initial rotation (0..3).
+
+const LEVELS = [
+  {
+    id: 1,
+    name: "Solar Alignment",
+    targets: [0, 2], // North & South outer nodes
+    rings: [
+      { radius: 75, ports: [0, 2], rotation: 1 },
+      { radius: 135, ports: [0, 2], rotation: 3 }
+    ]
+  },
+  {
+    id: 2,
+    name: "Lunar Resonance",
+    targets: [0, 1, 2], // North, East, South
+    rings: [
+      { radius: 65, ports: [0, 1, 2], rotation: 2 },
+      { radius: 115, ports: [0, 1, 2], rotation: 1 },
+      { radius: 165, ports: [0, 1, 2], rotation: 3 }
+    ]
+  },
+  {
+    id: 3,
+    name: "Astral Convergence",
+    targets: [0, 1, 2, 3], // All 4 cardinal nodes
+    rings: [
+      { radius: 55, ports: [0, 1, 2, 3], rotation: 0 },
+      { radius: 100, ports: [0, 1, 2], rotation: 2 },
+      { radius: 145, ports: [0, 2, 3], rotation: 1 },
+      { radius: 190, ports: [0, 1, 2, 3], rotation: 3 }
+    ]
+  }
+];

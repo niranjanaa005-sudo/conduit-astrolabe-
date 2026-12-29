@@ -1,0 +1,282 @@
+(() => {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const CENTER = 250;
+  const OUTER_NODE_RADIUS = 225;
+
+  // Direction vectors: 0=N, 1=E, 2=S, 3=W
+  const DIR_VECTORS = [
+    { dx: 0, dy: -1 },
+    { dx: 1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 }
+  ];
+
+  let currentLevelIndex = 0;
+  let unlockedLevelIndex = 0;
+  let rotations = 0;
+  let ringStates = [];
+
+  // DOM elements
+  const mainMenu = document.getElementById("main-menu");
+  const gameScreen = document.getElementById("game-screen");
+  const instructionsModal = document.getElementById("instructions-modal");
+  const completeModal = document.getElementById("level-complete-modal");
+
+  const svg = document.getElementById("astrolabe-svg");
+  const ringControls = document.getElementById("ring-controls");
+
+  const hudLevelNum = document.getElementById("hud-level-num");
+  const hudLevelName = document.getElementById("hud-level-name");
+  const hudMoves = document.getElementById("hud-moves");
+  const hudNodes = document.getElementById("hud-nodes");
+
+  const completeKicker = document.getElementById("complete-kicker");
+  const completeTitle = document.getElementById("complete-title");
+  const completeStats = document.getElementById("complete-stats");
+  const btnNextLevel = document.getElementById("btn-next-level");
+
+  const levelPills = document.querySelectorAll(".level-pill");
+
+  // Navigation
+  document.getElementById("btn-play").addEventListener("click", () => {
+    startLevel(currentLevelIndex);
+  });
+
+  document.getElementById("btn-instructions").addEventListener("click", () => {
+    instructionsModal.classList.remove("hidden");
+  });
+
+  document.getElementById("btn-close-instructions").addEventListener("click", () => {
+    instructionsModal.classList.add("hidden");
+  });
+
+  document.getElementById("btn-menu").addEventListener("click", showMainMenu);
+  document.getElementById("btn-replay-menu").addEventListener("click", () => {
+    completeModal.classList.add("hidden");
+    showMainMenu();
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    startLevel(currentLevelIndex);
+  });
+
+  btnNextLevel.addEventListener("click", () => {
+    completeModal.classList.add("hidden");
+    if (currentLevelIndex < LEVELS.length - 1) {
+      startLevel(currentLevelIndex + 1);
+    } else {
+      startLevel(0);
+    }
+  });
+
+  levelPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const idx = Number(pill.dataset.level);
+      if (idx <= unlockedLevelIndex) {
+        startLevel(idx);
+      }
+    });
+  });
+
+  function showMainMenu() {
+    gameScreen.classList.remove("active");
+    mainMenu.classList.add("active");
+    updateLevelPills();
+  }
+
+  function updateLevelPills() {
+    levelPills.forEach((pill) => {
+      const idx = Number(pill.dataset.level);
+      pill.classList.toggle("unlocked", idx <= unlockedLevelIndex);
+    });
+  }
+
+  function startLevel(index) {
+    currentLevelIndex = index;
+    const level = LEVELS[index];
+    rotations = 0;
+    ringStates = level.rings.map((r) => ({
+      radius: r.radius,
+      ports: [...r.ports],
+      rotation: r.rotation
+    }));
+
+    mainMenu.classList.remove("active");
+    gameScreen.classList.add("active");
+    completeModal.classList.add("hidden");
+
+    hudLevelNum.textContent = `LEVEL ${level.id} / ${LEVELS.length}`;
+    hudLevelName.textContent = level.name;
+    hudMoves.textContent = "0";
+
+    renderBoard();
+    evaluateConduits();
+  }
+
+  function rotateRing(ringIndex) {
+    ringStates[ringIndex].rotation = (ringStates[ringIndex].rotation + 1) % 4;
+    rotations += 1;
+    hudMoves.textContent = String(rotations);
+
+    const group = svg.querySelector(`[data-ring-index="${ringIndex}"]`);
+    if (group) {
+      group.style.transform = `rotate(${ringStates[ringIndex].rotation * 90}deg)`;
+    }
+
+    evaluateConduits();
+  }
+
+  function getActivePorts(ring) {
+    return ring.ports.map((p) => (p + ring.rotation) % 4);
+  }
+
+  function evaluateConduits() {
+    const level = LEVELS[currentLevelIndex];
+    let litCount = 0;
+
+    level.targets.forEach((dir) => {
+      const connected = ringStates.every((ring) => getActivePorts(ring).includes(dir));
+      const nodeEl = svg.querySelector(`[data-target-dir="${dir}"]`);
+      const beamEl = svg.querySelector(`[data-beam-dir="${dir}"]`);
+
+      if (connected) {
+        litCount += 1;
+        nodeEl?.classList.add("lit");
+        beamEl?.setAttribute("stroke", "#1dd1a1");
+        beamEl?.setAttribute("stroke-opacity", "0.95");
+      } else {
+        nodeEl?.classList.remove("lit");
+        beamEl?.setAttribute("stroke", "#48dbfb");
+        beamEl?.setAttribute("stroke-opacity", "0.12");
+      }
+    });
+
+    hudNodes.textContent = `${litCount} / ${level.targets.length}`;
+
+    if (litCount === level.targets.length) {
+      if (currentLevelIndex + 1 > unlockedLevelIndex && currentLevelIndex + 1 < LEVELS.length) {
+        unlockedLevelIndex = currentLevelIndex + 1;
+      }
+      setTimeout(showLevelComplete, 380);
+    }
+  }
+
+  function showLevelComplete() {
+    const isFinal = currentLevelIndex === LEVELS.length - 1;
+    completeKicker.textContent = isFinal ? "ALL SECTORS ALIGNED" : "SECTOR ALIGNED";
+    completeTitle.textContent = isFinal ? "ASTROLABE MASTERED" : "LEVEL COMPLETE";
+    completeStats.textContent = `Completed in ${rotations} rotation${rotations === 1 ? "" : "s"}.`;
+    btnNextLevel.textContent = isFinal ? "PLAY AGAIN" : "NEXT LEVEL";
+    completeModal.classList.remove("hidden");
+  }
+
+  function createSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  }
+
+  function renderBoard() {
+    svg.innerHTML = "";
+    ringControls.innerHTML = "";
+    const level = LEVELS[currentLevelIndex];
+
+    // Background guide beams for target directions
+    level.targets.forEach((dir) => {
+      const vec = DIR_VECTORS[dir];
+      const beam = createSvgEl("line", {
+        x1: CENTER,
+        y1: CENTER,
+        x2: CENTER + vec.dx * OUTER_NODE_RADIUS,
+        y2: CENTER + vec.dy * OUTER_NODE_RADIUS,
+        stroke: "#48dbfb",
+        "stroke-width": 4,
+        "stroke-opacity": 0.12,
+        "stroke-linecap": "round",
+        "data-beam-dir": dir
+      });
+      svg.appendChild(beam);
+    });
+
+    // Render concentric rings from outer to inner so inner rings are clickable on top
+    for (let i = ringStates.length - 1; i >= 0; i--) {
+      const ring = ringStates[i];
+      const prevRadius = i === 0 ? 22 : ringStates[i - 1].radius;
+
+      const group = createSvgEl("g", {
+        class: "ring-group",
+        "data-ring-index": i
+      });
+      group.style.transform = `rotate(${ring.rotation * 90}deg)`;
+      group.addEventListener("click", () => rotateRing(i));
+
+      // Ring circle
+      group.appendChild(
+        createSvgEl("circle", {
+          cx: CENTER,
+          cy: CENTER,
+          r: ring.radius,
+          fill: "rgba(72, 219, 251, 0.03)",
+          stroke: "rgba(72, 219, 251, 0.45)",
+          "stroke-width": 2.5
+        })
+      );
+
+      // Conduit segments on this ring
+      ring.ports.forEach((dir) => {
+        const vec = DIR_VECTORS[dir];
+        group.appendChild(
+          createSvgEl("line", {
+            x1: CENTER + vec.dx * prevRadius,
+            y1: CENTER + vec.dy * prevRadius,
+            x2: CENTER + vec.dx * ring.radius,
+            y2: CENTER + vec.dy * ring.radius,
+            stroke: "#feca57",
+            "stroke-width": 6,
+            "stroke-linecap": "round"
+          })
+        );
+      });
+
+      svg.appendChild(group);
+
+      // Accessible button control for each ring
+      const btn = document.createElement("button");
+      btn.className = "btn btn-secondary";
+      btn.textContent = `ROTATE RING ${i + 1}`;
+      btn.addEventListener("click", () => rotateRing(i));
+      ringControls.appendChild(btn);
+    }
+
+    // Central Star Core
+    svg.appendChild(
+      createSvgEl("circle", {
+        cx: CENTER,
+        cy: CENTER,
+        r: 20,
+        fill: "#feca57",
+        stroke: "#ffffff",
+        "stroke-width": 3
+      })
+    );
+
+    // Outer Astral Target Nodes
+    level.targets.forEach((dir) => {
+      const vec = DIR_VECTORS[dir];
+      const nx = CENTER + vec.dx * OUTER_NODE_RADIUS;
+      const ny = CENTER + vec.dy * OUTER_NODE_RADIUS;
+      const node = createSvgEl("circle", {
+        cx: nx,
+        cy: ny,
+        r: 14,
+        fill: "#0e1a3a",
+        stroke: "#48dbfb",
+        "stroke-width": 3,
+        "data-target-dir": dir
+      });
+      svg.appendChild(node);
+    });
+  }
+
+  updateLevelPills();
+})();
