@@ -64,6 +64,10 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !instructionsModal.classList.contains("hidden")) {
+      instructionsModal.classList.add("hidden");
+      return;
+    }
     if (!gameScreen.classList.contains("active") || !completeModal.classList.contains("hidden")) {
       return;
     }
@@ -84,6 +88,12 @@
     } else if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       rotateRing(playerRingIndex);
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      startLevel(currentLevelIndex);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      showMainMenu();
     }
   });
 
