@@ -23,6 +23,9 @@
   let selectedBlockIndex = null;
   let elapsedSeconds = 0;
   let timerInterval = null;
+  let audioCtx = null;
+  let audioEnabled = true;
+  let ambientOsc = null;
 
   // DOM elements
   const mainMenu = document.getElementById("main-menu");
@@ -51,6 +54,50 @@
   const completeScore = document.getElementById("complete-score");
   const completeStats = document.getElementById("complete-stats");
   const btnNextLevel = document.getElementById("btn-next-level");
+  const btnAudio = document.getElementById("btn-audio");
+
+  function initAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    if (audioCtx && audioEnabled && !ambientOsc) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 110;
+      gain.gain.value = 0.025;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      ambientOsc = { osc, gain };
+    }
+  }
+
+  function playTone(freq, duration = 0.1, type = "sine", vol = 0.08) {
+    if (!audioEnabled || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  btnAudio.addEventListener("click", () => {
+    audioEnabled = !audioEnabled;
+    btnAudio.textContent = audioEnabled ? "🔊 AUDIO" : "🔇 MUTED";
+    if (ambientOsc) {
+      ambientOsc.gain.gain.value = audioEnabled ? 0.025 : 0;
+    }
+  });
 
   const levelPills = document.querySelectorAll(".level-pill");
 
@@ -177,6 +224,7 @@
   }
 
   function startLevel(index) {
+    initAudio();
     currentLevelIndex = index;
     const level = LEVELS[index];
     rotations = 0;
@@ -218,6 +266,7 @@
   }
 
   function rotateRing(ringIndex, step = 1) {
+    playTone(392, 0.08, "sine");
     playerRingIndex = ringIndex;
     updatePlayerPosition();
     ringStates[ringIndex].rotation = (ringStates[ringIndex].rotation + step) % 4;
@@ -303,6 +352,9 @@
 
   function showLevelComplete() {
     clearInterval(timerInterval);
+    playTone(523.25, 0.12, "sine");
+    setTimeout(() => playTone(659.25, 0.12, "sine"), 100);
+    setTimeout(() => playTone(783.99, 0.22, "sine"), 200);
     const isFinal = currentLevelIndex === LEVELS.length - 1;
     const collectedCells = cellStates.filter((c) => c.collected).length;
     const activeBridges = Number(hudBridges.textContent) || 0;
@@ -344,6 +396,7 @@
     cellStates.forEach((cell, idx) => {
       if (!cell.collected && cell.ring === playerRingIndex && cell.dir === playerDir) {
         cell.collected = true;
+        playTone(659.25, 0.14, "triangle");
         const cellEl = svg.querySelector(`[data-cell-index="${idx}"]`);
         if (cellEl) {
           cellEl.style.opacity = "0";
