@@ -381,6 +381,48 @@
       svg.appendChild(node);
     });
 
+    // Polarity Blocks (Positive S1, Positive S2, Negative S1)
+    const POLARITY_STYLES = {
+      "pos-s1": { fill: "#1dd1a1", stroke: "#ffffff", label: "+S1" },
+      "pos-s2": { fill: "#feca57", stroke: "#ffffff", label: "+S2" },
+      "neg-s1": { fill: "#ff4757", stroke: "#ffffff", label: "-S1" }
+    };
+    (level.polarityBlocks || []).forEach((block) => {
+      const r = ringStates[block.ring].radius;
+      const vec = DIR_VECTORS[block.dir];
+      const bx = CENTER + vec.dx * r;
+      const by = CENTER + vec.dy * r;
+      const style = POLARITY_STYLES[block.type];
+
+      const g = createSvgEl("g", {
+        transform: `translate(${bx}, ${by})`,
+        style: `filter: drop-shadow(0 0 8px ${style.fill});`
+      });
+      g.appendChild(
+        createSvgEl("rect", {
+          x: -11,
+          y: -11,
+          width: 22,
+          height: 22,
+          rx: block.type === "neg-s1" ? 2 : 6,
+          fill: style.fill,
+          stroke: style.stroke,
+          "stroke-width": 1.8
+        })
+      );
+      const txt = createSvgEl("text", {
+        x: 0,
+        y: 3.5,
+        "text-anchor": "middle",
+        "font-size": "8.5",
+        "font-weight": "800",
+        fill: "#060417"
+      });
+      txt.textContent = style.label;
+      g.appendChild(txt);
+      svg.appendChild(g);
+    });
+
     // Collectible Glowing Charge Cells
     cellStates.forEach((cell, idx) => {
       const r = ringStates[cell.ring].radius;

@@ -12,6 +12,11 @@ const LEVELS = [
       { ring: 1, dir: 2 },
       { ring: 1, dir: 3 }
     ],
+    polarityBlocks: [
+      { ring: 0, dir: 3, type: "pos-s1" },
+      { ring: 1, dir: 1, type: "pos-s2" },
+      { ring: 1, dir: 0, type: "neg-s1" }
+    ],
     rings: [
       { radius: 75, ports: [0, 2], rotation: 1 },
       { radius: 135, ports: [0, 2], rotation: 3 }
@@ -25,6 +30,11 @@ const LEVELS = [
       { ring: 0, dir: 2 },
       { ring: 1, dir: 1 },
       { ring: 2, dir: 3 }
+    ],
+    polarityBlocks: [
+      { ring: 0, dir: 0, type: "pos-s1" },
+      { ring: 1, dir: 3, type: "pos-s2" },
+      { ring: 2, dir: 0, type: "neg-s1" }
     ],
     rings: [
       { radius: 65, ports: [0, 1, 2], rotation: 2 },
@@ -40,6 +50,11 @@ const LEVELS = [
       { ring: 1, dir: 1 },
       { ring: 2, dir: 2 },
       { ring: 3, dir: 3 }
+    ],
+    polarityBlocks: [
+      { ring: 0, dir: 2, type: "pos-s1" },
+      { ring: 2, dir: 0, type: "pos-s2" },
+      { ring: 3, dir: 1, type: "neg-s1" }
     ],
     rings: [
       { radius: 55, ports: [0, 1, 2, 3], rotation: 0 },
