@@ -37,6 +37,7 @@
   const hudLevelName = document.getElementById("hud-level-name");
   const hudMoves = document.getElementById("hud-moves");
   const hudBlock = document.getElementById("hud-block");
+  const hudBridges = document.getElementById("hud-bridges");
   const hudCells = document.getElementById("hud-cells");
   const hudNodes = document.getElementById("hud-nodes");
 
@@ -372,11 +373,18 @@
 
   function updatePolarityBridges() {
     svg.querySelectorAll(".polarity-bridge").forEach((el) => el.remove());
+    svg.querySelectorAll(".polarity-block").forEach((el) => el.classList.remove("relay-active"));
+
+    let bridgeCount = 0;
     for (let i = 0; i < blockStates.length; i++) {
       for (let j = i + 1; j < blockStates.length; j++) {
         const b1 = blockStates[i];
         const b2 = blockStates[j];
         if (areOppositePolarities(b1, b2) && areAdjacentBlocks(b1, b2)) {
+          bridgeCount += 1;
+          svg.querySelector(`[data-block-index="${i}"]`)?.classList.add("relay-active");
+          svg.querySelector(`[data-block-index="${j}"]`)?.classList.add("relay-active");
+
           const r1 = ringStates[b1.ring].radius;
           const v1 = DIR_VECTORS[b1.dir];
           const r2 = ringStates[b2.ring].radius;
@@ -388,16 +396,17 @@
             y1: CENTER + v1.dy * r1,
             x2: CENTER + v2.dx * r2,
             y2: CENTER + v2.dy * r2,
-            stroke: "#48dbfb",
+            stroke: "#1dd1a1",
             "stroke-width": 4,
             "stroke-dasharray": "6 4",
             "stroke-linecap": "round",
-            style: "filter: drop-shadow(0 0 8px #48dbfb);"
+            style: "filter: drop-shadow(0 0 8px #1dd1a1);"
           });
           svg.insertBefore(bridge, playerGroup);
         }
       }
     }
+    hudBridges.textContent = String(bridgeCount);
   }
 
   function createSvgEl(tag, attrs = {}) {
